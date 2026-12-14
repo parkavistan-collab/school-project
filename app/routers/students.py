@@ -2,8 +2,8 @@ import sqlite3
 
 from fastapi import APIRouter, HTTPException, status
 
-from app.database import fetch_students, insert_student
-from app.schemas import StudentCreate, StudentResponse
+from app.database import fetch_students, insert_student, update_student
+from app.schemas import StudentCreate, StudentResponse, StudentUpdate
 
 router = APIRouter()
 
@@ -40,6 +40,31 @@ def add_student(student: StudentCreate) -> StudentResponse:
 
     return StudentResponse(
         roll_number=student.roll_number,
+        name=student.name,
+        student_class=student.student_class,
+    )
+
+
+@router.put("/{roll_number}", response_model=StudentResponse)
+def edit_student(roll_number: int, student: StudentUpdate) -> StudentResponse:
+    if roll_number <= 0:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Roll number must be a positive integer",
+        )
+
+    if not update_student(
+        roll_number=roll_number,
+        name=student.name,
+        class_name=student.student_class,
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Student with roll number {roll_number} not found",
+        )
+
+    return StudentResponse(
+        roll_number=roll_number,
         name=student.name,
         student_class=student.student_class,
     )
