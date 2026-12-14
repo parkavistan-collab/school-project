@@ -4,6 +4,7 @@ from pydantic import ValidationError
 
 from app.database import (
     fetch_students,
+    delete_student,
     initialize_database,
     insert_student,
     update_student,
@@ -18,6 +19,7 @@ def main() -> None:
         print("\n1. Add student")
         print("2. View students")
         print("3. Edit student")
+        print("4. Delete student")
         print("0. Exit")
         choice = input("Enter your choice: ").strip()
 
@@ -27,6 +29,8 @@ def main() -> None:
             view_students()
         elif choice == "3":
             edit_student_from_input()
+        elif choice == "4":
+            delete_student_from_input()
         elif choice == "0":
             break
         else:
@@ -93,6 +97,29 @@ def edit_student_from_input() -> None:
         return
 
     print("Student updated successfully!")
+
+
+def delete_student_from_input() -> None:
+    try:
+        roll_number = int(input("Enter roll number to delete: "))
+    except ValueError as exc:
+        print(f"Invalid roll number: {exc}")
+        return
+
+    if roll_number <= 0:
+        print("Invalid roll number: must be a positive integer.")
+        return
+
+    deleted_student = delete_student(roll_number)
+    if deleted_student is None:
+        print(f"Student with roll number {roll_number} not found.")
+        return
+
+    deleted_roll_number, name, class_name = deleted_student
+    print(
+        "Student deleted successfully: "
+        f"{deleted_roll_number} | {name} | {class_name}"
+    )
 
 
 if __name__ == "__main__":

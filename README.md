@@ -1,14 +1,14 @@
 # Student Management System
 
-This project currently implements the **add**, **view**, and **edit student**
-operations using FastAPI and SQLite. A student's roll number is unique.
+This project currently implements **add**, **view**, **edit**, and **delete**
+student operations using FastAPI and SQLite. A student's roll number is unique.
 
 ## Project structure
 
 ```text
 app/
   database.py          SQLite setup and student queries
-  cli.py               Terminal menu (add, view, and edit students)
+  cli.py               Terminal menu (add, view, edit, and delete students)
   main.py              FastAPI application
   routers/
     students.py        Add-student endpoint
@@ -34,8 +34,16 @@ For the terminal menu, run:
 python -m app.cli
 ```
 
-Choose `1` to add a student, `2` to view all saved students, or `3` to edit a
-student's name and class by roll number.
+Choose `1` to add a student, `2` to view all saved students, `3` to edit, or
+`4` to delete a student by roll number.
+
+## Delete a student
+
+`DELETE /students/{roll_number}`
+
+The roll number in the URL identifies the student to delete. A successful
+deletion returns the deleted student's roll number, name, and class. If the
+student does not exist, the API returns `404 Not Found`.
 
 ## Edit a student
 
