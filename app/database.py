@@ -1,0 +1,32 @@
+import sqlite3
+from contextlib import closing
+from pathlib import Path
+
+DATABASE_PATH = Path(__file__).resolve().parent.parent / "data" / "students.db"
+
+
+def initialize_database() -> None:
+    DATABASE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with closing(sqlite3.connect(DATABASE_PATH)) as connection:
+        connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS students (
+                roll_number INTEGER PRIMARY KEY,
+                name TEXT NOT NULL,
+                class_name TEXT NOT NULL
+            )
+            """
+        )
+        connection.commit()
+
+
+def insert_student(roll_number: int, name: str, class_name: str) -> None:
+    with closing(sqlite3.connect(DATABASE_PATH)) as connection:
+        with connection:
+            connection.execute(
+                """
+                INSERT INTO students (roll_number, name, class_name)
+                VALUES (?, ?, ?)
+                """,
+                (roll_number, name, class_name),
+            )
