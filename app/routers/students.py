@@ -2,10 +2,22 @@ import sqlite3
 
 from fastapi import APIRouter, HTTPException, status
 
-from app.database import insert_student
+from app.database import fetch_students, insert_student
 from app.schemas import StudentCreate, StudentResponse
 
 router = APIRouter()
+
+
+@router.get("", response_model=list[StudentResponse])
+def list_students() -> list[StudentResponse]:
+    return [
+        StudentResponse(
+            roll_number=roll_number,
+            name=name,
+            student_class=class_name,
+        )
+        for roll_number, name, class_name in fetch_students()
+    ]
 
 
 @router.post(

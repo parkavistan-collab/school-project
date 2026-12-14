@@ -37,6 +37,33 @@ class AddStudentEndpointTests(unittest.TestCase):
             {"roll_number": 101, "name": "Arun", "class": "10-A"},
         )
 
+    def test_list_students_returns_students_ordered_by_roll_number(self) -> None:
+        self.client.post(
+            "/students",
+            json={"roll_number": 102, "name": "Bala", "class": "10-B"},
+        )
+        self.client.post(
+            "/students",
+            json={"roll_number": 101, "name": "Arun", "class": "10-A"},
+        )
+
+        response = self.client.get("/students")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json(),
+            [
+                {"roll_number": 101, "name": "Arun", "class": "10-A"},
+                {"roll_number": 102, "name": "Bala", "class": "10-B"},
+            ],
+        )
+
+    def test_list_students_returns_empty_list_when_no_students_exist(self) -> None:
+        response = self.client.get("/students")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), [])
+
     def test_duplicate_roll_number_returns_conflict(self) -> None:
         student = {"roll_number": 101, "name": "Arun", "class": "10-A"}
         self.client.post("/students", json=student)

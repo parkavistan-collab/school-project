@@ -1,14 +1,14 @@
 # Student Management System
 
-This project currently implements the **add student** operation using FastAPI
-and SQLite. A student's roll number is unique.
+This project currently implements the **add** and **view students** operations
+using FastAPI and SQLite. A student's roll number is unique.
 
 ## Project structure
 
 ```text
 app/
-  database.py          SQLite setup and student insert
-  cli.py               Terminal menu (add student is implemented)
+  database.py          SQLite setup and student queries
+  cli.py               Terminal menu (add and view students)
   main.py              FastAPI application
   routers/
     students.py        Add-student endpoint
@@ -16,6 +16,7 @@ app/
 data/                  Created automatically for the SQLite database
 tests/
   test_students.py     Endpoint tests
+  test_cli.py          Terminal menu tests
 ```
 
 ## Run the API
@@ -33,8 +34,16 @@ For the terminal menu, run:
 python -m app.cli
 ```
 
-Choose `1` to add a student. The view and edit menu options are shown for the
-planned CRUD flow but are not implemented in this add-only version.
+Choose `1` to add a student or `2` to view all saved students. The edit option
+is shown in the menu but is not implemented yet.
+
+## View students
+
+`GET /students`
+
+Returns all saved students ordered by roll number. If there are no students,
+the response is an empty JSON array (`[]`). The terminal menu displays
+`No students found.` in that case.
 
 ## Add a student
 
