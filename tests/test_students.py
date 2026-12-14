@@ -64,6 +64,48 @@ class AddStudentEndpointTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), [])
 
+    def test_edit_student_updates_name_and_class(self) -> None:
+        self.client.post(
+            "/students",
+            json={"roll_number": 101, "name": "Arun", "class": "10-A"},
+        )
+
+        response = self.client.put(
+            "/students/101",
+            json={"name": "Arun Kumar", "class": "10-B"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json(),
+            {"roll_number": 101, "name": "Arun Kumar", "class": "10-B"},
+        )
+        self.assertEqual(
+            self.client.get("/students").json(),
+            [{"roll_number": 101, "name": "Arun Kumar", "class": "10-B"}],
+        )
+
+    def test_edit_student_returns_not_found_for_unknown_roll_number(self) -> None:
+        response = self.client.put(
+            "/students/999",
+            json={"name": "Arun", "class": "10-A"},
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_edit_student_rejects_blank_details(self) -> None:
+        self.client.post(
+            "/students",
+            json={"roll_number": 101, "name": "Arun", "class": "10-A"},
+        )
+
+        response = self.client.put(
+            "/students/101",
+            json={"name": "  ", "class": "10-B"},
+        )
+
+        self.assertEqual(response.status_code, 422)
+
     def test_duplicate_roll_number_returns_conflict(self) -> None:
         student = {"roll_number": 101, "name": "Arun", "class": "10-A"}
         self.client.post("/students", json=student)
