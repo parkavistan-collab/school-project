@@ -30,3 +30,15 @@ def insert_student(roll_number: int, name: str, class_name: str) -> None:
                 """,
                 (roll_number, name, class_name),
             )
+
+
+def fetch_students() -> list[tuple[int, str, str]]:
+    with closing(sqlite3.connect(DATABASE_PATH)) as connection:
+        rows = connection.execute(
+            """
+            SELECT roll_number, name, class_name
+            FROM students
+            ORDER BY roll_number
+            """
+        ).fetchall()
+    return rows
