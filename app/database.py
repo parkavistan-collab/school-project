@@ -56,3 +56,23 @@ def update_student(roll_number: int, name: str, class_name: str) -> bool:
                 (name, class_name, roll_number),
             )
     return cursor.rowcount > 0
+
+
+def delete_student(roll_number: int) -> tuple[int, str, str] | None:
+    with closing(sqlite3.connect(DATABASE_PATH)) as connection:
+        with connection:
+            connection.execute("BEGIN IMMEDIATE")
+            student = connection.execute(
+                """
+                SELECT roll_number, name, class_name
+                FROM students
+                WHERE roll_number = ?
+                """,
+                (roll_number,),
+            ).fetchone()
+            if student is not None:
+                connection.execute(
+                    "DELETE FROM students WHERE roll_number = ?",
+                    (roll_number,),
+                )
+    return student
